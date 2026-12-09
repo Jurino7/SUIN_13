@@ -162,12 +162,14 @@ class GaussianLikelihood(LikelihoodStrategy):
         GaussianLikelihood
             ``self``.
         """
-        # assert  Ověřte, že xc je matice np.ndarray (ndim == 2)
-        # assert  Ověřte, že třída má alespoň jeden vzorek
-        raise NotImplementedError(
-            "Ukol: doplnte GaussianLikelihood.fit -- stredni hodnota a rozptyl kazdeho "
-            "priznaku jedne tridy (+ var_floor)."
-        )
+        assert xc.ndim == 2     # Ověřte, že xc je matice np.ndarray (ndim == 2)
+        assert xc.shape[0] > 1  # Ověřte, že třída má alespoň jeden vzorek
+        assert var_floor >= 0
+
+        self.mu_ = xc.mean(axis=0)
+        self.var_ = xc.var(axis=0) + var_floor
+
+        return self
 
     def log_prob(self, x: np.ndarray) -> np.ndarray:
         """``log p(x | c)`` kazdeho vzorku jako soucet log-hustot priznaku (UKOL).
@@ -190,12 +192,13 @@ class GaussianLikelihood(LikelihoodStrategy):
         np.ndarray
             Tvar ``(m,)``.
         """
-        # assert  Ověřte, že strategie je naučená (mu_ a var_ nejsou None)
-        # assert  Ověřte, že x má tvar (m, d) se stejným d jako mu_
-        raise NotImplementedError(
-            "Ukol: doplnte GaussianLikelihood.log_prob -- log-hustota kazdeho priznaku "
-            "a jejich soucet pres priznaky (naivni predpoklad)."
-        )
+        assert self.mu_ is not None
+        assert self.var_ is not None                               # Ověřte, že strategie je naučená (mu_ a var_ nejsou None)
+        assert x.ndim == 2 and x.shape[1] == self.mu_.shape[0]     # Ověřte, že x má tvar (m, d) se stejným d jako mu_
+
+        log_pdf = -0.5 * (np.log(2.0 * np.pi * self.var_)
+                          + (x - self.mu_) ** 2 / self.var_)
+        return log_pdf.sum(axis=1)   # naivní předpoklad: součet přes příznaky
 
     def __repr__(self) -> str:
         """Citelny zapis strategie."""
@@ -229,7 +232,10 @@ def make_likelihood(name: str) -> LikelihoodStrategy:
     ``ValueError``:
         Pokud ``name`` neni v registru (hlaska vyjmenuje povolena jmena).
     """
-    raise NotImplementedError(
-        "Ukol: doplnte make_likelihood -- tovarni funkce, ktera podle jmena z config.yaml "
-        "vytvori novou strategii (registr v docstringu)."
-    )
+    registry = {"gaussian": GaussianLikelihood,}
+
+    if name not in registry:
+        raise ValueError(f"Neznámá strategie '{name}'. Povolená jména: {', '.join(sorted(registry))}.")
+
+    return registry[name]()
+

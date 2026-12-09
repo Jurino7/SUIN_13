@@ -38,11 +38,10 @@ def accuracy(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     """
     y_true = np.asarray(y_true)
     y_pred = np.asarray(y_pred)
-    # assert  Ověřte, že y_true a y_pred mají stejný tvar
-    # assert  Ověřte, že pole nejsou prázdná
-    raise NotImplementedError(
-        "Ukol: doplnte accuracy -- podil vzorku, u kterych se predikce shoduje se skutecnosti."
-    )
+    assert y_true.shape == y_pred.shape  # Ověřte, že y_true a y_pred mají stejný tvar
+    assert y_true.size > 0               # Ověřte, že pole nejsou prázdná
+
+    return float(np.mean(y_true == y_pred))
 
 
 def confusion_matrix(y_true: np.ndarray, y_pred: np.ndarray,
@@ -78,8 +77,15 @@ def confusion_matrix(y_true: np.ndarray, y_pred: np.ndarray,
     """
     y_true = np.asarray(y_true)
     y_pred = np.asarray(y_pred)
-    # assert  Ověřte, že y_true a y_pred mají stejný tvar
-    raise NotImplementedError(
-        "Ukol: doplnte confusion_matrix -- matice (k, k), radky = skutecne tridy, "
-        "sloupce = predikovane, poradi trid podle labels."
-    )
+    assert y_true.shape == y_pred.shape  # Ověřte, že y_true a y_pred mají stejný tvar
+
+    if labels is None:
+        labels = np.unique(np.concatenate([y_true, y_pred]))
+    labels = np.asarray(labels)
+
+    k = labels.shape[0]
+    cm = np.zeros((k, k), dtype=int)
+    for i, true_c in enumerate(labels):
+        for j, pred_c in enumerate(labels):
+            cm[i, j] = int(np.sum((y_true == true_c) & (y_pred == pred_c)))
+    return cm

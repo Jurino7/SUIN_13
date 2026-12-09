@@ -50,10 +50,11 @@ class MajorityClassBaseline(BaseClassifier):
             ``self``.
         """
         y = np.asarray(y)
-        # assert  Ověřte, že x a y mají stejný počet vzorků
-        raise NotImplementedError(
-            "Ukol: doplnte MajorityClassBaseline.fit -- zapamatujte si nejcastejsi tridu z y."
-        )
+        assert x.shape[0] == y.shape[0]  # Ověřte, že x a y mají stejný počet vzorků
+
+        classes, counts = np.unique(y, return_counts=True)
+        self.majority_ = classes[np.argmax(counts)]
+        return self
 
     def predict(self, x: np.ndarray) -> np.ndarray:
         """Vrati vetsinovou tridu pro kazdy vzorek (UKOL).
@@ -68,7 +69,7 @@ class MajorityClassBaseline(BaseClassifier):
         np.ndarray
             Pole tvaru ``(m,)`` vyplnene ``self.majority_``.
         """
-        # assert  Ověřte, že model je natrénovaný (self.majority_ není None)
-        raise NotImplementedError(
-            "Ukol: doplnte MajorityClassBaseline.predict -- vetsinova trida pro kazdy vzorek."
-        )
+        x = np.asarray(x)
+        assert self.majority_ is not None  # Ověřte, že model je natrénovaný (self.majority_ není None)
+
+        return np.full(x.shape[0], self.majority_)
